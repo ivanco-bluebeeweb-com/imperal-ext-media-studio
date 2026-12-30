@@ -1,6 +1,6 @@
 {
   "manifest_schema_version": 3,
-  "sdk_version": "5.9.19",
+  "sdk_version": "6.21.0",
   "app_id": "media-studio",
   "version": "1.2.0",
   "name": "Media Hub",
@@ -937,7 +937,7 @@
     },
     {
       "name": "update_project",
-      "description": "Update a project's own overview fields: \"\u041e \u043f\u0440\u043e\u0435\u043a\u0442\u0435\" (free-text description), the default style_direction pre-filled into every new brief for this project, and the default lang pre-filled the same way.",
+      "description": "Update a project's own overview fields: \"О проекте\" (free-text description), the default style_direction pre-filled into every new brief for this project, and the default lang pre-filled the same way.",
       "action_type": "write",
       "chain_callable": true,
       "effects": [
@@ -953,7 +953,7 @@
           },
           "about": {
             "default": "",
-            "description": "\"\u041e \u043f\u0440\u043e\u0435\u043a\u0442\u0435\" -- free text describing what this site/brand is, its audience, and any notes useful to whoever works this project. Empty string clears it; omit the field entirely (don't pass it) to leave unchanged -- but since this is a plain string param, pass the CURRENT value back if you don't want to change it.",
+            "description": "\"О проекте\" -- free text describing what this site/brand is, its audience, and any notes useful to whoever works this project. Empty string clears it; omit the field entirely (don't pass it) to leave unchanged -- but since this is a plain string param, pass the CURRENT value back if you don't want to change it.",
             "title": "About",
             "type": "string"
           },
@@ -1099,7 +1099,7 @@
     },
     {
       "name": "update_brief_overview",
-      "description": "Update a media brief's \"\u041e \u0431\u0440\u0438\u0444\u0435\" field -- the media strategy for this one content unit: why these images, what they must communicate, and how they support the article. Does not touch the brief's summary, style, or any generated asset.",
+      "description": "Update a media brief's \"О брифе\" field -- the media strategy for this one content unit: why these images, what they must communicate, and how they support the article. Does not touch the brief's summary, style, or any generated asset.",
       "action_type": "write",
       "chain_callable": true,
       "effects": [
@@ -1115,7 +1115,7 @@
           },
           "media_strategy": {
             "default": "",
-            "description": "\"\u041e \u0431\u0440\u0438\u0444\u0435\" -- the media strategy for this content unit: why these specific images, what each must visually communicate, how they support the article's angle and the reader's journey through it. Free text.",
+            "description": "\"О брифе\" -- the media strategy for this content unit: why these specific images, what each must visually communicate, how they support the article's angle and the reader's journey through it. Free text.",
             "title": "Media Strategy",
             "type": "string"
           }
@@ -2958,7 +2958,7 @@
     },
     {
       "name": "delete_asset_image",
-      "description": "Delete one stored image version from a media package. Choose original or upscaled; the other version and its metadata stay intact.",
+      "description": "Delete one stored image version from a media package. Choose original or upscaled; the other version and its metadata stay intact. Irreversible.",
       "action_type": "destructive",
       "chain_callable": true,
       "effects": [
@@ -4421,7 +4421,7 @@
     },
     {
       "name": "get_prompt_engine_config",
-      "description": "Read the Image Prompt engine's current editable settings (generic lighting/camera/style fallback clauses and the review alert threshold) -- what App settings > Image Prompt engine shows.",
+      "description": "Read the Image Prompt engine's current editable settings (generic lighting/camera/style fallback clauses, the review alert threshold, and whether in-image text is banned) -- what App settings > Image Prompt engine shows.",
       "action_type": "read",
       "chain_callable": true,
       "effects": [],
@@ -4527,6 +4527,11 @@
             "default": 0,
             "title": "Score Alert Threshold",
             "type": "integer"
+          },
+          "forbid_image_text": {
+            "default": true,
+            "title": "Forbid Image Text",
+            "type": "boolean"
           }
         },
         "required": [
@@ -4545,7 +4550,7 @@
     },
     {
       "name": "save_prompt_engine_config",
-      "description": "Apply edited Image Prompt engine settings from the App settings > Image Prompt engine tab: the generic lighting/camera/style fallback clauses this engine appends when a prompt is missing them, and the review alert threshold. A blank field keeps its current value -- nothing is ever blanked out by omission. Takes effect immediately, on the very next brief/fix/review, no redeploy needed.",
+      "description": "Apply edited Image Prompt engine settings from the App settings > Image Prompt engine tab: the generic lighting/camera/style fallback clauses this engine appends when a prompt is missing them, the review alert threshold, and whether in-image text is banned. A blank text field keeps its current value -- nothing is ever blanked out by omission. Takes effect immediately, on the very next brief/fix/review, no redeploy needed.",
       "action_type": "write",
       "chain_callable": true,
       "effects": [
@@ -4553,7 +4558,7 @@
       ],
       "id_projection": "",
       "params_schema": {
-        "description": "Every field is optional and free text/number -- a blank text field\nmeans 'keep the current value' (see prompt_engine.save_prompt_config),\nso the App settings form can submit all fields every time without\naccidentally blanking out ones the user didn't touch.",
+        "description": "Every field is optional and free text/number -- a blank text field\nmeans 'keep the current value' (see prompt_engine.save_prompt_config),\nso the App settings form can submit all fields every time without\naccidentally blanking out ones the user didn't touch. `forbid_image_text`\nis the one boolean field here -- unlike the text fields, an explicit\nTrue/False always saves (there's no meaningful 'blank' checkbox\nstate).",
         "properties": {
           "generic_lighting": {
             "default": "",
@@ -4584,6 +4589,12 @@
             "description": "Below this average rubric score (0-100), the monthly self-review flags 'review recommended'. Leave blank to keep the current value.",
             "title": "Score Alert Threshold",
             "type": "string"
+          },
+          "forbid_image_text": {
+            "default": true,
+            "description": "Ban legible text (labels, captions, signage) in every generated image, system-wide. On by default. Turn off ONLY where rendering exact words in-image is genuinely appropriate -- doing so still requires the caller to supply the exact wording via image_text; this toggle only lifts the blanket ban, it never invents text itself.",
+            "title": "Forbid Image Text",
+            "type": "boolean"
           }
         },
         "title": "SavePromptEngineConfigParams",
@@ -4684,6 +4695,11 @@
             "default": 0,
             "title": "Score Alert Threshold",
             "type": "integer"
+          },
+          "forbid_image_text": {
+            "default": true,
+            "title": "Forbid Image Text",
+            "type": "boolean"
           }
         },
         "required": [
@@ -5102,15 +5118,6 @@
   ],
   "panels": [
     {
-      "panel_id": "secrets",
-      "slot": "right",
-      "title": "Secrets",
-      "tree": {},
-      "icon": "KeyRound",
-      "refresh": "manual",
-      "center_overlay": false
-    },
-    {
       "panel_id": "packages_nav",
       "slot": "left",
       "title": "Media Hub",
@@ -5118,6 +5125,8 @@
       "icon": "",
       "refresh": "on_event:media-studio.create_media_brief,media-studio.generate_media_package,media-studio.delete_media_package,media-studio.connect_magnific,media-studio.disconnect_magnific,media-studio.create_project",
       "center_overlay": false,
+      "stale_while_revalidate": true,
+      "cache_ttl": 60,
       "default_width": 300,
       "min_width": 220,
       "max_width": 420
@@ -5129,7 +5138,9 @@
       "tree": {},
       "icon": "",
       "refresh": "manual",
-      "center_overlay": true
+      "center_overlay": true,
+      "stale_while_revalidate": true,
+      "cache_ttl": 60
     }
   ],
   "pricing": {
